@@ -26,19 +26,19 @@ Predict traffic demand at road sensor locations given features like geohash, tim
  
 **Step 1 - Understanding Time Patterns**
  
-EDA showed a clear demand cycle across the day — demand peaks during morning and evening rush hours and drops at night. The raw `timestamp` string doesn't expose this to a model, so we extracted `hour` and `minutes`. To avoid the model treating hour 23 and hour 0 as far apart (they aren't), we applied cyclical encodings: `hour_sin`, `hour_cos`, `min_sin`, `min_cos`. We also bucketed hours into named periods (`late_night`, `morning`, `mid_morning`, `afternoon`, `evening`, `night`) since the demand profile showed distinct behaviour at each of these bands.
+EDA showed a clear demand cycle across the day: demand peaks during the morning and evening rush hours and drops at night. The raw `timestamp` string doesn't expose this to a model, so we extracted `hour` and `minutes`. To avoid the model treating hour 23 and hour 0 as far apart (they aren't), we applied cyclical encodings: `hour_sin`, `hour_cos`, `min_sin`, `min_cos`. We also bucketed hours into named periods (`late_night`, `morning`, `mid_morning`, `afternoon`, `evening`, `night`) since the demand profile showed distinct behaviour at each of these bands.
  
 **Step 2 - Extracting Spatial Signal from Geohash**
  
-The geohash column encodes location as a hierarchical string — the first few characters represent broader regions, more characters mean finer granularity. We observed that demand varies significantly by location, so we decoded the geohash into three spatial levels: `city` (first 3 chars), `district` (4 chars), `neighbourhood` (5 chars). This lets the model learn demand patterns at multiple geographic resolutions. Each level was target-encoded using train-set aggregations (`geo_demand_mean`, `geo_demand_std`, `geo5_demand_mean`) to give the model a direct numeric signal of how busy a location typically is.
+The geohash column encodes location as a hierarchical string: the first few characters represent broader regions, and more characters indicate finer granularity. We observed that demand varies significantly by location, so we decoded the geohash into three spatial levels: `city` (first 3 chars), `district` (4 chars), `neighbourhood` (5 chars). This lets the model learn demand patterns at multiple geographic resolutions. Each level was target-encoded using train-set aggregations (`geo_demand_mean`, `geo_demand_std`, `geo5_demand_mean`) to give the model a direct numeric signal of how busy a location typically is.
  
 **Step 3 - Handling Missing Values in RoadType**
  
-We found `RoadType` had missing values in the dataset. Before filling, we observed that road type is a fixed physical property of a location - it doesn't change over time. This meant the most reliable fill strategy was spatial: look at what road type other rows at the same geohash have, and take the mode. Where that wasn't available, we widened to the neighbourhood (geo5) level, and finally fell back to the global mode. This 3-step cascade respects the spatial structure of the feature rather than just imputing a global average.
+We found `RoadType` had missing values in the dataset. Before filling, we observed that road type is a fixed physical property of a location - it doesn't change over time. This meant the most reliable fill strategy was spatial: look at the road type of other rows at the same geohash and take the mode. Where that wasn't available, we widened to the neighbourhood (geo5) level, and finally fell back to the global mode. This 3-step cascade respects the spatial structure of the feature rather than just imputing a global average.
  
 **Step 4 - Handling Missing Values in Temperature**
  
-Temperature had missing entries too. Unlike road type, temperature does change - but predictably: it follows both location and time of day (mornings are cooler, afternoons warmer). So we computed the median temperature grouped by `(geohash, hour)` from training data and used that as the fill. Any remaining gaps were filled with the global training median.
+Temperature had missing entries, too. Unlike road type, temperature does change - but predictably: it follows both location and time of day (mornings are cooler, afternoons warmer). So we computed the median temperature grouped by `(geohash, hour)` from training data and used that as the fill. Any remaining gaps were filled with the global training median.
  
 **Step 5 - Handling Missing Values in Weather**
  

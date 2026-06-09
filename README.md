@@ -51,10 +51,23 @@ With clean features in place, categorical columns were encoded: geohash-derived 
 
 ### Models
 
-> *(To be filled once model notebook is added)*
-
-Planned: LightGBM + Ridge blend optimised for R² score.
-
+**LightGBM with 5-Fold Cross Validation**
+ 
+We used LightGBM as the primary model, trained with 5-fold KFold CV. Out-of-fold (OOF) predictions were used to validate performance without leakage. Test predictions were averaged across all 5 folds.
+ 
+Key hyperparameters:
+| Parameter | Value |
+|-----------|-------|
+| `n_estimators` | 3000 |
+| `learning_rate` | 0.02 |
+| `max_depth` | 10 |
+| `num_leaves` | 127 |
+| `feature_fraction` | 0.8 |
+| `bagging_fraction` | 0.8 |
+| `reg_alpha / reg_lambda` | 0.1 |
+ 
+Early stopping (patience = 100) was used on each fold's validation set to avoid overfitting.
+ 
 ---
 
 ## Evaluation Metric

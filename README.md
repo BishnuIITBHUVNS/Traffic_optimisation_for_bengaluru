@@ -80,5 +80,9 @@ This hackathon had a major disadvantage as they used the data from a previous ha
 ## Team
 
 Bishnu Vimal Jha 
+
+
 Chinnari Bhargavi Sai Jyotirmayee
+
+
 ~ BandB Built for Flipkart × Bengaluru Traffic Police — Gridlock Hackathon 2.0.

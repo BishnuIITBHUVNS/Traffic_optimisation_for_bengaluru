@@ -1,4 +1,4 @@
-# GRIDLOCK HACKATHON 2.0 - Traffic Demand Prediction
+# Gridlock Hackathon 2.0 - Traffic Demand Prediction
 
 ---
 
